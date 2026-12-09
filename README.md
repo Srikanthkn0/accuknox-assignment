@@ -26,7 +26,7 @@ The virtual environment lives in `.venv` and is not committed.
 
 ## 1.1 Books API into SQLite
 
-`p1_books/books.py` calls `https://openlibrary.org/search.json?q=python&limit=20` with `timeout=10` and `raise_for_status()`. Each `docs` item stores `key`, `title`, the first `author_name` (or `Unknown`), and `first_publish_year` (or NULL). `work_key` is unique, and the insert uses `ON CONFLICT(work_key) DO UPDATE`, so a second run updates rows instead of duplicating them.
+`p1_books/books.py` calls `https://openlibrary.org/search.json?q=python&limit=20` with `timeout=10` and `raise_for_status()`. Each `docs` item stores `key`, `title`, the first `author_name` (or `Unknown`), and `first_publish_year` (or NULL). `work_key` is unique, and the insert uses `ON CONFLICT(work_key) DO UPDATE`, so a second run updates the existing rows.
 
 ```bash
 python -m p1_books.books
@@ -64,3 +64,15 @@ python -m p1_csv.import_users
 The script prints a line such as `inserted 8, skipped 3 (duplicate email: 1, formula injection: 1, missing name: 1)`.
 
 Values that start with `=`, `+`, `-`, or `@` are rejected because spreadsheet programs treat those leading characters as formulas when the CSV is opened, which can leak data or run commands (CSV formula injection).
+
+## 1.4 Most complex Python code
+
+[Guardrail Gateway](https://github.com/Srikanthkn0/guardrail-gateway)
+
+The hard part is running 1,667 phrase and regex rules plus an ML injection classifier on the way in, routing the prompt to a provider, and redacting the reply when an output rule blocks it, without letting allow, warn, and block decisions drift apart.
+
+## 1.5 Most complex database code
+
+[database.py](https://github.com/Srikanthkn0/llm-eval-pipeline/blob/main/backend/app/database.py)
+
+The hard part is one data layer for both SQLite and Postgres: different schemas and placeholders, small additive migrations for `trace_id` and `phase`, and shared helpers that still return plain dicts from either driver.
