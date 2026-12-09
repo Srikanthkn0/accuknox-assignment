@@ -1,0 +1,15 @@
+[
+  {"name": "Asha", "scores": {"math": 80, "science": 90, "english": 70}},
+  {"name": "Ben", "scores": {"math": 100, "science": 100, "english": 100}},
+  {"name": "Cara", "scores": {"math": 60, "science": 70, "english": 80}},
+  {"name": "Dev", "scores": {"math": 0, "science": 50, "english": 100}},
+  {"name": "Eva", "scores": {"math": 91, "science": 88, "english": 85}},
+  {"name": "Farah", "scores": {"math": 72, "science": 78, "english": 75}},
+  {"name": "Gio", "scores": {"math": 40, "science": 60, "english": 50}},
+  {"name": "Hana", "scores": {"math": 95, "science": 85, "english": 90}},
+  {"name": "Ivan", "scores": {"math": 66, "science": 69, "english": 72}},
+  {"name": "Jade", "scores": {"math": 84, "science": 80, "english": 88}},
+  {"name": "Out of range", "scores": {"math": 110, "science": 40, "english": 50}},
+  {"name": "Empty scores", "scores": {}},
+  {"name": "Not a number", "scores": {"math": "eighty", "science": 70, "english": 70}}
+]

@@ -33,3 +33,22 @@ python -m p1_books.books
 ```
 
 The database file is `p1_books/books.db` (gitignored). The script prints the stored rows as a table.
+
+## 1.2 Average scores and a bar chart
+
+`p1_scores/scores.json` has 10 students plus three bad rows (a score above 100, an empty score object, and a non-numeric mark). Each valid score must be a number from 0 to 100. Bad rows are skipped with a warning. The class average is the mean of the student averages.
+
+The same loader accepts a local file or a URL. To fetch it over localhost:
+
+```bash
+python -m http.server 8765 --directory p1_scores
+python -m p1_scores.scores --source http://127.0.0.1:8765/scores.json
+```
+
+Or read the file directly:
+
+```bash
+python -m p1_scores.scores
+```
+
+The chart is written to `p1_scores/scores.png`. Bars are student averages. The dashed line is the class average.
