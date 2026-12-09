@@ -23,3 +23,13 @@ Run the commands below from the repository root.
 | `tests/` | pytest suite |
 
 The virtual environment lives in `.venv` and is not committed.
+
+## 1.1 Books API into SQLite
+
+`p1_books/books.py` calls `https://openlibrary.org/search.json?q=python&limit=20` with `timeout=10` and `raise_for_status()`. Each `docs` item stores `key`, `title`, the first `author_name` (or `Unknown`), and `first_publish_year` (or NULL). `work_key` is unique, and the insert uses `ON CONFLICT(work_key) DO UPDATE`, so a second run updates rows instead of duplicating them.
+
+```bash
+python -m p1_books.books
+```
+
+The database file is `p1_books/books.db` (gitignored). The script prints the stored rows as a table.
