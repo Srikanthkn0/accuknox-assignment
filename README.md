@@ -52,3 +52,15 @@ python -m p1_scores.scores
 ```
 
 The chart is written to `p1_scores/scores.png`. Bars are student averages. The dashed line is the class average.
+
+## 1.3 CSV into SQLite
+
+`p1_csv/users.csv` has name, email, and age. Three rows are bad on purpose: the same email in a different case, a missing name, and a name that starts with `=HYPERLINK(...)`. `email` is `TEXT NOT NULL UNIQUE COLLATE NOCASE`, so the case variant is rejected by SQLite. Fields are stripped, checked, and inserted in one transaction.
+
+```bash
+python -m p1_csv.import_users
+```
+
+The script prints a line such as `inserted 8, skipped 3 (duplicate email: 1, formula injection: 1, missing name: 1)`.
+
+Values that start with `=`, `+`, `-`, or `@` are rejected because spreadsheet programs treat those leading characters as formulas when the CSV is opened, which can leak data or run commands (CSV formula injection).
