@@ -81,6 +81,16 @@ def test_chart_is_a_png(tmp_path):
     assert output.read_bytes().startswith(b"\x89PNG")
 
 
+def test_scores_file_with_bom_loads(tmp_path):
+    path = tmp_path / "scores.json"
+    body = b'[{"name": "Asha", "scores": {"math": 80, "science": 90, "english": 70}}]'
+    path.write_bytes(b"\xef\xbb\xbf" + body)
+    summary = summarize(load_scores(path))
+    assert summary.students[0].name == "Asha"
+    assert summary.students[0].average == 80
+    assert summary.skipped == 0
+
+
 def test_load_scores_from_localhost():
     directory = Path(DEFAULT_JSON).parent
 

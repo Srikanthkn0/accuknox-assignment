@@ -1,11 +1,15 @@
 """Tests for the CSV user import."""
 
 import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from p1_csv.import_users import DEFAULT_CSV, SCHEMA, import_csv
+
+REPO = Path(__file__).resolve().parents[1]
 
 SAMPLE_SUMMARY = (
     "inserted 8, skipped 3 "
@@ -146,3 +150,54 @@ def test_inserts_share_one_transaction(tmp_path, monkeypatch):
     finally:
         conn.close()
     assert count == 0
+
+
+def _run_import(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "p1_csv.import_users", *args],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_excel_bom_does_not_reject_every_row(tmp_path):
+    csv_path = tmp_path / "users.csv"
+    csv_path.write_text(
+        "name,email,age\nAda Lovelace,ada@example.com,36\n",
+        encoding="utf-8-sig",
+    )
+    result = import_csv(csv_path, tmp_path / "users.db")
+    assert result.summary() == "inserted 1, skipped 0 (none)"
+
+
+def test_superscript_age_is_skipped(tmp_path):
+    csv_path = _write_csv(
+        tmp_path / "users.csv",
+        "name,email,age\nAda,ada@example.com,²\nGrace,grace@example.com,85\n",
+    )
+    result = import_csv(csv_path, tmp_path / "users.db")
+    assert result.summary() == "inserted 1, skipped 1 (invalid age: 1)"
+
+
+def test_bad_files_exit_with_a_message_and_no_traceback(tmp_path):
+    extra = _write_csv(
+        tmp_path / "extra.csv",
+        "name,email,age\nAda,ada@example.com,36,notes\n",
+    )
+    garbled = tmp_path / "garbled.csv"
+    garbled.write_bytes("name,email,age\n".encode("utf-8") + bytes([0xFF, 0xFE, 0xFD]))
+    missing = tmp_path / "missing.csv"
+    cases = [
+        (["--csv", str(extra), "--db", str(tmp_path / "a.db")], "extra column"),
+        (["--csv", str(garbled), "--db", str(tmp_path / "b.db")], "not valid UTF-8"),
+        (["--csv", str(missing), "--db", str(tmp_path / "c.db")], "Could not read the CSV file"),
+    ]
+    for args, expected in cases:
+        completed = _run_import(*args)
+        combined = completed.stdout + completed.stderr
+        assert completed.returncode != 0
+        assert "Traceback" not in combined
+        assert "Error:" in combined
+        assert expected in combined

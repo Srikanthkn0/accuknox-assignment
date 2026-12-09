@@ -51,7 +51,7 @@ def load_scores(source: str | Path) -> list[Any]:
             ) from exc
     else:
         try:
-            payload = json.loads(Path(text_source).read_text(encoding="utf-8"))
+            payload = json.loads(Path(text_source).read_text(encoding="utf-8-sig"))
         except OSError as exc:
             raise ScoresLoadError(f"Failed to read scores from {text_source}: {exc}") from exc
         except json.JSONDecodeError as exc:

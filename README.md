@@ -2,6 +2,8 @@
 
 Three short programs: load books from the Open Library API into SQLite, average student test scores and chart them, and import a user CSV into SQLite.
 
+Python 3.10+.
+
 ## Setup
 
 ```bash

@@ -66,15 +66,37 @@ def init_db(conn: sqlite3.Connection) -> None:
     conn.execute(SCHEMA)
 
 
+class ImportUsersError(Exception):
+    """The CSV file could not be read or imported."""
+
+
+def _clean_row(line_no: int, raw: dict) -> dict[str, str]:
+    # DictReader puts leftover fields in a list under the None key.
+    if any(isinstance(value, list) for value in raw.values()):
+        raise ImportUsersError(
+            f"Row {line_no} has an extra column. The file should have name, email, and age only."
+        )
+    return {
+        (key or "").strip(): (value or "").strip()
+        for key, value in raw.items()
+    }
+
+
 def read_rows(csv_path: str | Path):
-    with open(csv_path, newline="", encoding="utf-8") as handle:
+    # utf-8-sig drops an Excel byte-order mark so the first header stays "name".
+    try:
+        handle = open(csv_path, newline="", encoding="utf-8-sig")
+    except OSError as exc:
+        raise ImportUsersError(f"Could not read the CSV file {csv_path}: {exc}") from exc
+    with handle:
         reader = csv.DictReader(handle)
-        for line_no, raw in enumerate(reader, start=2):
-            cleaned = {
-                (key or "").strip(): (value or "").strip()
-                for key, value in raw.items()
-            }
-            yield line_no, cleaned
+        try:
+            for line_no, raw in enumerate(reader, start=2):
+                yield line_no, _clean_row(line_no, raw)
+        except UnicodeDecodeError as exc:
+            raise ImportUsersError(f"The CSV file is not valid UTF-8: {csv_path}") from exc
+        except csv.Error as exc:
+            raise ImportUsersError(f"Could not read the CSV file {csv_path}: {exc}") from exc
 
 
 def _formula_field(row: dict[str, str]) -> str | None:
@@ -105,7 +127,8 @@ def validate(line_no: int, row: dict[str, str]) -> tuple[User | None, Skip | Non
         return None, Skip(line_no, "missing name", "missing name")
     if not _valid_email(email):
         return None, Skip(line_no, "invalid email", "invalid email")
-    if not age_text.isdigit():
+    # isdecimal() rejects superscripts such as "²", which isdigit() would accept.
+    if not age_text.isdecimal():
         return None, Skip(line_no, "invalid age", "invalid age")
     age = int(age_text)
     if age > 120:
@@ -158,7 +181,11 @@ def main() -> None:
     parser.add_argument("--csv", default=str(DEFAULT_CSV))
     parser.add_argument("--db", default=str(DEFAULT_DB))
     args = parser.parse_args()
-    print(format_report(import_csv(args.csv, args.db)))
+    try:
+        result = import_csv(args.csv, args.db)
+    except ImportUsersError as exc:
+        raise SystemExit(f"Error: {exc}") from exc
+    print(format_report(result))
 
 
 if __name__ == "__main__":
