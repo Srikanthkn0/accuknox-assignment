@@ -1,5 +1,3 @@
-"""Tests for the CSV user import."""
-
 import sqlite3
 import subprocess
 import sys

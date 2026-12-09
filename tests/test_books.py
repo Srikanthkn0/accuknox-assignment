@@ -1,5 +1,3 @@
-"""Tests for the Open Library books loader."""
-
 import sqlite3
 from unittest.mock import Mock, patch
 

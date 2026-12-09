@@ -1,5 +1,3 @@
-"""Tests for student averages and the bar chart."""
-
 import logging
 import threading
 from functools import partial

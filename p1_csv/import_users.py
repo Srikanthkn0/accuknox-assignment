@@ -1,5 +1,3 @@
-"""Read a user CSV and insert the valid rows into SQLite."""
-
 import argparse
 import csv
 import sqlite3
@@ -10,7 +8,6 @@ from pathlib import Path
 DEFAULT_CSV = Path(__file__).resolve().parent / "users.csv"
 DEFAULT_DB = Path(__file__).resolve().parent / "users.db"
 
-# A spreadsheet treats a cell that starts with one of these as a formula.
 FORMULA_PREFIXES = ("=", "+", "-", "@")
 
 SCHEMA = """
@@ -57,7 +54,6 @@ class ImportResult:
 def connect(db_path: str | Path) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    # Autocommit, so BEGIN/COMMIT below is the only transaction.
     conn.isolation_level = None
     return conn
 
@@ -67,11 +63,10 @@ def init_db(conn: sqlite3.Connection) -> None:
 
 
 class ImportUsersError(Exception):
-    """The CSV file could not be read or imported."""
+    pass
 
 
 def _clean_row(line_no: int, raw: dict) -> dict[str, str]:
-    # DictReader puts leftover fields in a list under the None key.
     if any(isinstance(value, list) for value in raw.values()):
         raise ImportUsersError(
             f"Row {line_no} has an extra column. The file should have name, email, and age only."
@@ -83,7 +78,6 @@ def _clean_row(line_no: int, raw: dict) -> dict[str, str]:
 
 
 def read_rows(csv_path: str | Path):
-    # utf-8-sig drops an Excel byte-order mark so the first header stays "name".
     try:
         handle = open(csv_path, newline="", encoding="utf-8-sig")
     except OSError as exc:
@@ -127,7 +121,6 @@ def validate(line_no: int, row: dict[str, str]) -> tuple[User | None, Skip | Non
         return None, Skip(line_no, "missing name", "missing name")
     if not _valid_email(email):
         return None, Skip(line_no, "invalid email", "invalid email")
-    # isdecimal() rejects superscripts such as "²", which isdigit() would accept.
     if not age_text.isdecimal():
         return None, Skip(line_no, "invalid age", "invalid age")
     age = int(age_text)

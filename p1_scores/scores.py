@@ -1,5 +1,3 @@
-"""Load student scores, average them, and save a bar chart."""
-
 import argparse
 import json
 import logging
@@ -20,7 +18,7 @@ DEFAULT_PNG = Path(__file__).resolve().parent / "scores.png"
 
 
 class ScoresLoadError(RuntimeError):
-    """The scores file or URL could not be read."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -134,7 +132,7 @@ def main() -> None:
     parser.add_argument(
         "--source",
         default=str(DEFAULT_JSON),
-        help="Path to scores.json, or an http(s) URL such as http://127.0.0.1:8765/scores.json",
+        help="json file or url",
     )
     parser.add_argument("--output", default=str(DEFAULT_PNG))
     args = parser.parse_args()

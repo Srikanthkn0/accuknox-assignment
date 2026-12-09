@@ -1,5 +1,3 @@
-"""Fetch Open Library search results and store them in SQLite."""
-
 import argparse
 import sqlite3
 from dataclasses import dataclass
@@ -21,7 +19,6 @@ CREATE TABLE IF NOT EXISTS books (
 )
 """
 
-# work_key is UNIQUE, so a second run updates the same row instead of inserting another.
 UPSERT = """
 INSERT INTO books (work_key, title, author, year)
 VALUES (?, ?, ?, ?)
@@ -33,7 +30,7 @@ ON CONFLICT(work_key) DO UPDATE SET
 
 
 class BooksFetchError(RuntimeError):
-    """The books API could not be reached or did not return JSON."""
+    pass
 
 
 @dataclass(frozen=True)
